@@ -15,7 +15,15 @@ static int init_seed = 0;  // Random seed 1 удаа эхлүүлнэ
 */
 static void insertion_sort(int a[], int lo, int hi)
 {
-        /* Оруулан эрэмбэлэх аргыг хэрэгжүүл */
+        for (int i = lo + 1; i <= hi; i++){
+                int key = a[i];
+                int j = i -1;
+                while (j >= lo && a[j] > key){
+                        a[j + 1] = a[j];
+                        j--;
+                }
+                a[j + 1] = key;
+        }
 }
 
 /*
@@ -49,9 +57,25 @@ static void random_shuffle(int a[], int lo, int hi)
 */
 static void _single_pivot_qsort(int a[], int lo, int hi)
 {
-        /* Энд quicksort хэрэгжүүл */
+	if( hi <= lo)
+		return;
+	if( hi - lo <= CUTOFF) {
+		insertion_sort(a, lo, hi);
+		return;
 }
 
+int v = a[lo];
+int i = lo, j = hi + 1;
+for( i = lo + 1, j = hi; ; i++, j--) {
+	while (i < hi && a[i] < v) i++;
+	while (j > lo && v < a[j]) j--;
+	if(i >= j) break;
+	swap(&a[i], &a[j]);
+}
+swap(&a[lo], &a[j]);
+_single_pivot_qsort(a, lo, j - 1);
+_single_pivot_qsort(a, j + 1, hi);
+}
 /*
   wrapper function for _single_pivot_qsort
   _single_pivot_qsort-ыг дуудахад ашиглах функц
@@ -61,17 +85,39 @@ void single_pivot_qsort(int a[], int lo, int hi)
         random_shuffle(a, lo, hi);
         _single_pivot_qsort(a, lo, hi);
 }
-
 /*
   Dual-pivot хурдан эрэмбэлэх функц
 */
 static void _dual_pivot_qsort(int a[], int lo, int hi)
 {
-        /*
-          Энд dual-pivot quicksort хэрэгжүүл
-        */
-	
+     if( hi <= lo) 
+		 return;
+	if ( hi - lo <= CUTOFF)	{
+		insertion_sort(a, lo, hi);
+		return;
+	}
+	if(a[lo] > a[hi]) 
+		swap(&a[lo], &a[hi]);
+	int p = a[lo];
+	int q = a[hi];
+	int lt = lo + 1;
+	int gt = hi - 1;
+	for ( int i = lo + 1; i <=gt;){
+		if ( a[i] < p)
+			swap(&a[lt++], &a[i++]);
+		else if (a[i] > q)
+			swap(&a[i], &a[gt--]);
+		else i++;
+	}
+	swap(&a[lo], &a[--lt]);
+	swap(&a[hi], &a[++gt]);
+
+	_dual_pivot_qsort( a, lo, lt - 1);
+	if( p < q)
+		_dual_pivot_qsort(a, lt + 1, gt - 1);
+	_dual_pivot_qsort( a, gt + 1, hi);
 }
+
 /*
   wrapper function for _dual_pivot_qsort
   _dual_pivot_qsort-ыг дуудахад ашиглах функц
@@ -81,4 +127,3 @@ void dual_pivot_qsort(int a[], int lo, int hi)
         random_shuffle(a, lo, hi);
         _dual_pivot_qsort(a, lo, hi);
 }
-
